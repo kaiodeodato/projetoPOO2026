@@ -165,14 +165,6 @@ class Fabrica
         string escaparXml(const string& texto) const;
 
         /**
-        * @brief Grava um texto num ficheiro.
-        * @param ficheiro Caminho de destino.
-        * @param conteudo Texto completo.
-        * @return false se o ficheiro nao abrir.
-        */
-        bool gravarTexto(const string& ficheiro, const string& conteudo) const;
-
-        /**
         * @brief Actualiza sensores e pode registar a avaria de cada um.
         * @param motoresEmMarcha true se algum motor ficou em RUN neste minuto.
         */
@@ -535,7 +527,11 @@ class Fabrica
         list<Motor*>* Ranking_Dos_Mais_Trabalhadores() const;
 
         /**
-        * @brief Grava o estado no formato DADOS / DEFINICOES / MOTORES / SENSORES.
+        * @brief Grava o estado no formato que o simulador do professor le.
+        *
+        * Sensores saem como STEMPERATURA, SFOGO, SMISSIL, SLUZ e SHUMIDADE,
+        * com VALOR_ATUAL. O consumo de cada motor nesse dia fica em
+        * CONSUMO_DIA e o total em CONSUMO_TOTAL_DIA.
         * @param fich_xml Caminho do relatorio.
         */
         void Relatorio(string fich_xml) const;

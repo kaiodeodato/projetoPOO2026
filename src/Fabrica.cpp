@@ -391,28 +391,28 @@ list<Motor*>* Fabrica::Ranking_Dos_Mais_Trabalhadores() const
 }
 
 /**
- * @brief Etiqueta de sensor usada no XML exportado.
+ * @brief Etiqueta de sensor no relatorio, como o simulador do professor le.
  * @param tipo Nome interno do sensor.
- * @return SHUMIDADE, SLUZ, SMISSEL ou a etiqueta original.
+ * @return SHUMIDADE, SLUZ, SMISSIL, SFOGO ou a etiqueta original.
  */
 static string etiquetaSensorExportada(const string& tipo)
 {
-    if (tipo == "HUMIDADE")
+    if (tipo == "HUMIDADE" || tipo == "SHUMIDADE")
     {
         return "SHUMIDADE";
     }
 
-    if (tipo == "LUZ")
+    if (tipo == "LUZ" || tipo == "SLUZ")
     {
         return "SLUZ";
     }
 
-    if (tipo == "MISSEL" || tipo == "SMISSEL")
+    if (tipo == "MISSEL" || tipo == "SMISSEL" || tipo == "SMISSIL")
     {
-        return "SMISSEL";
+        return "SMISSIL";
     }
 
-    if (tipo == "FUMO" || tipo == "SFOGO")
+    if (tipo == "FUMO" || tipo == "SFOGO" || tipo == "SFUMO")
     {
         return "SFOGO";
     }
@@ -608,10 +608,6 @@ void Fabrica::Relatorio(string fich_xml) const
         Sensor* sensor = *it;
         string tipo = etiquetaSensorExportada(sensor->GetTipo());
         string valorAtual = textoDaBiblioteca(sensor->GetValor());
-        if (tipo == "SHUMIDADE")
-        {
-            valorAtual = valorAtual + "%";
-        }
 
         tinyxml2::XMLElement* bloco = documento.NewElement(tipo.c_str());
         blocoSensores->InsertEndChild(bloco);
@@ -1016,44 +1012,6 @@ static bool reproduzirVideo(const char* caminhoRelativo)
     return false;
 }
 
-/*int Fabrica::Aviso_Fumo(list<Motor*>& lm, string fich_video)
-{
-    lm.clear();
-
-    if (fich_video.empty())
-    {
-        return 0;
-    }
-
-    int desligados = 0;
-    for (list<Motor*>::iterator it = motores.begin(); it != motores.end(); ++it)
-    {
-        Motor* motor = *it;
-        ESTADO_MOTOR estado = motor->GetEstado();
-        if (estado == ::START || estado == ::RUN)
-        {
-            motor->STOP();
-            lm.push_back(motor);
-            desligados = desligados + 1;
-        }
-    }
-
-    ostringstream video;
-    video << "VIDEO: saidas de emergencia" << endl;
-    video << "Empresa: " << nomeEmpresa << endl;
-    video << "Dirija-se a saida mais proxima." << endl;
-    video << "Campo: " << campoX << " x " << campoY << endl;
-    video << "Saida norte: (0, 0)" << endl;
-    video << "Saida sul: (" << campoX << ", " << campoY << ")" << endl;
-    video << "Motores desligados: " << desligados << endl;
-    gravarTexto(fich_video, video.str());
-
-    ostringstream texto;
-    texto << "Fumo em aviso. Todos os motores foram desligados. Video: " << fich_video;
-    avisarGestor(texto.str());
-    return desligados;
-}*/
-
 int Fabrica::Aviso_Fumo(list<Motor*>& lm, string)
 {
     lm.clear();
@@ -1112,37 +1070,6 @@ int Fabrica::Aviso_Luz(string)
     return 1;
 }
 
-/*void Fabrica::Aviso_Missel(string fvideo, string festado)
-{
-    if (fvideo.empty() || festado.empty())
-    {
-        return;
-    }
-
-    ostringstream video;
-    video << "VIDEO: abrigos" << endl;
-    video << "Missel detetado na direcao da fabrica." << endl;
-    video << "Dirija-se ao abrigo mais proximo e aguarde." << endl;
-    gravarTexto(fvideo, video.str());
-
-    ofstream estado(festado.c_str());
-    if (estado.is_open())
-    {
-        Listar(estado);
-        estado.close();
-    }
-
-    for (list<Motor*>::iterator it = motores.begin(); it != motores.end(); ++it)
-    {
-        (*it)->STOP();
-    }
-
-    fabricaActiva = false;
-
-    ostringstream texto;
-    texto << "Missel em aviso. Fabrica desligada. Video: " << fvideo << ". Estado: " << festado;
-    avisarGestor(texto.str());
-}*/
 void Fabrica::Aviso_Missel(string, string festado)
 {
     for (list<Motor*>::iterator it = motores.begin(); it != motores.end(); ++it)
@@ -1948,34 +1875,6 @@ string Fabrica::escaparXml(const string& texto) const
     }
 
     return resultado;
-}
-
-
-bool Fabrica::gravarTexto(const string& ficheiro, const string& conteudo) const
-{
-    ofstream saida(ficheiro.c_str());
-
-    if (!saida.is_open())
-    {
-        return false;
-    }
-
-    saida << conteudo;
-
-    if (!saida.good())
-    {
-        saida.close();
-        return false;
-    }
-
-    saida.close();
-
-    if (saida.fail())
-    {
-        return false;
-    }
-
-    return true;
 }
 
 
